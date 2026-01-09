@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>miniUBER | Professional Ride Hailing with DSA</title>
+    <link rel="stylesheet" href="miniUber02.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-car"></i>
+                <span class="logo-text">mini<span class="logo-highlight">UBER</span></span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#admin" class="nav-link">Admin Dashboard</a></li>
+                <li><a href="#ride" class="nav-link">Book Ride</a></li>
+                <li><a href="#visualize" class="nav-link">DSA Visualization</a></li>
+            </ul>
+            <button class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Smart Ride Hailing with <span class="highlight">Advanced DSA</span></h1>
+            <p class="hero-subtitle">Real-time routing using Dijkstra's Algorithm, Graph Theory, and Priority Queues</p>
+            
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <i class="fas fa-code"></i>
+                    <h3>Dijkstra's Algorithm</h3>
+                    <p>Shortest path finding in O(E log V)</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-project-diagram"></i>
+                    <h3>Graph Theory</h3>
+                    <p>10 locations with weighted edges</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-sort-amount-up"></i>
+                    <h3>Priority Queue</h3>
+                    <p>Efficient driver assignment</p>
+                </div>
+            </div>
+            
+            <div class="cta-buttons">
+                <button class="btn-primary" onclick="showSection('admin')">
+                    <i class="fas fa-user-shield"></i> Admin Dashboard
+                </button>
+                <button class="btn-secondary" onclick="showSection('ride')">
+                    <i class="fas fa-map-marker-alt"></i> Book a Ride
+                </button>
+            </div>
+        </div>
+        <div class="hero-graphic">
+            <div class="graph-container">
+                <canvas id="hero-graph" width="500" height="400"></canvas>
+                <div class="graph-info">
+                    <p><i class="fas fa-info-circle"></i> <strong>Live Dijkstra Visualization</strong>: Red car shows shortest path algorithm in action</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="admin" class="dashboard-section hidden">
+        <div class="section-header">
+            <h2><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
+            <button class="btn-back" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Back to Home
+            </button>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Add Driver Form -->
+            <div class="dashboard-card form-card">
+                <h3><i class="fas fa-user-plus"></i> Add New Driver</h3>
+                <div class="form-group">
+                    <label>Driver Name</label>
+                    <input type="text" id="driverName" placeholder="Enter driver name">
+                </div>
+                <div class="form-group">
+                    <label>Initial Location</label>
+                    <select id="driverLocation">
+                        <option value="">Select location</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Speed (km/h)</label>
+                    <input type="number" id="driverSpeed" min="20" max="100" value="40">
+                </div>
+                <button class="btn-add" onclick="addDriver()">
+                    <i class="fas fa-plus"></i> Add Driver
+                </button>
+            </div>
+            
+            <!-- System Stats -->
+            <div class="dashboard-card stats-card">
+                <h3><i class="fas fa-chart-line"></i> System Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Drivers</span>
+                        <span class="stat-value" id="totalDrivers">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Available</span>
+                        <span class="stat-value" id="availableDrivers">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">On Ride</span>
+                        <span class="stat-value" id="onRideDrivers">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg Speed</span>
+                        <span class="stat-value" id="avgSpeed">0</span> km/h
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Driver List -->
+            <div class="dashboard-card drivers-card">
+                <h3><i class="fas fa-users"></i> Driver Fleet</h3>
+                <div class="drivers-list" id="driversList">
+                    <!-- Drivers will be populated here -->
+                </div>
+            </div>
+            
+            <!-- Driver Details & History -->
+            <div class="dashboard-card history-card">
+                <h3><i class="fas fa-history"></i> Driver Details</h3>
+                <div class="driver-details" id="driverDetails">
+                    <div class="empty-state">
+                        <i class="fas fa-user"></i>
+                        <p>Select a driver to view details</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Algorithm Visualization -->
+        <div class="algorithm-section">
+            <h3><i class="fas fa-code"></i> Dijkstra's Algorithm Visualization</h3>
+            <div class="algo-container">
+                <div class="algo-explanation">
+                    <h4>How Dijkstra's Algorithm Works:</h4>
+                    <ol class="algo-steps">
+                        <li><strong>Initialize</strong>: Set start distance=0, all others=∞</li>
+                        <li><strong>Priority Queue</strong>: Add start node with priority 0</li>
+                        <li><strong>Extract Min</strong>: Get closest unvisited node</li>
+                        <li><strong>Relax Edges</strong>: Update neighbor distances if shorter path found</li>
+                        <li><strong>Repeat</strong>: Continue until destination reached</li>
+                        <li><strong>Reconstruct Path</strong>: Backtrack from destination to start</li>
+                    </ol>
+                    <div class="complexity">
+                        <h5><i class="fas fa-clock"></i> Time Complexity: O((V + E) log V)</h5>
+                        <h5><i class="fas fa-memory"></i> Space Complexity: O(V)</h5>
+                    </div>
+                </div>
+                <div class="algo-visual">
+                    <canvas id="algoChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ride Booking Section -->
+    <section id="ride" class="ride-section hidden">
+        <div class="section-header">
+            <h2><i class="fas fa-map-marker-alt"></i> Book a Ride</h2>
+            <button class="btn-back" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Back to Home
+            </button>
+        </div>
+        
+        <div class="ride-container">
+            <!-- Left Panel: Booking Form -->
+            <div class="booking-panel">
+                <div class="form-card">
+                    <h3><i class="fas fa-route"></i> Trip Details</h3>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Customer Name</label>
+                        <input type="text" id="customerName" placeholder="Enter your name">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-map-pin"></i> Pickup Location</label>
+                            <select id="pickupLocation">
+                                <option value="">Select pickup</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-flag-checkered"></i> Drop Location</label>
+                            <select id="dropLocation">
+                                <option value="">Select drop</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-find" onclick="findNearestDriver()">
+                        <i class="fas fa-search"></i> Find Nearest Driver
+                    </button>
+                    
+                    <!-- Results -->
+                    <div class="results-card hidden" id="resultsCard">
+                        <h4><i class="fas fa-car"></i> Driver Assigned</h4>
+                        <div class="driver-info" id="assignedDriver">
+                            <!-- Driver info will appear here -->
+                        </div>
+                        
+                        <h4><i class="fas fa-route"></i> Route Details</h4>
+                        <div class="route-info" id="routeInfo">
+                            <!-- Route info will appear here -->
+                        </div>
+                        
+                        <h4><i class="fas fa-money-bill-wave"></i> Fare Calculation</h4>
+                        <div class="fare-info" id="fareInfo">
+                            <!-- Fare info will appear here -->
+                        </div>
+                        
+                        <div class="tip-section">
+                            <label>Add Tip ($)</label>
+                            <input type="number" id="tipAmount" min="0" value="0" step="5">
+                        </div>
+                        
+                        <button class="btn-confirm" onclick="confirmRide()">
+                            <i class="fas fa-check-circle"></i> Confirm Ride
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Live Updates -->
+                <div class="updates-card">
+                    <h4><i class="fas fa-broadcast-tower"></i> Live Updates</h4>
+                    <div class="updates-list" id="liveUpdates">
+                        <div class="update-item">
+                            <i class="fas fa-info-circle"></i>
+                            <span>System ready. Select locations to book a ride.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel: Graph Visualization -->
+            <div class="visualization-panel">
+                <div class="graph-container">
+                    <h3><i class="fas fa-project-diagram"></i> City Map Visualization</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="cityGraph" width="500" height="400"></canvas>
+                    </div>
+                    <div class="graph-legend">
+                        <div class="legend-item">
+                            <span class="legend-color node-color"></span>
+                            <span>Location Node</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color edge-color"></span>
+                            <span>Road Edge</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color path-color"></span>
+                            <span>Shortest Path</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color driver-color"></span>
+                            <span>Driver Position</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dijkstra's Algorithm Steps -->
+                <div class="algo-steps-container">
+                    <h4><i class="fas fa-list-ol"></i> Dijkstra's Algorithm Steps</h4>
+                    <div class="algorithm-explanation">
+                        <p><strong>Understanding the Steps:</strong></p>
+                        <div class="explanation-points">
+                            <p><span class="step-icon">1️⃣</span> <strong>Initialization</strong>: Set starting point distance to 0, all others to infinity</p>
+                            <p><span class="step-icon">2️⃣</span> <strong>Priority Queue</strong>: Nodes sorted by shortest known distance</p>
+                            <p><span class="step-icon">3️⃣</span> <strong>Node Expansion</strong>: Always expand the closest unvisited node</p>
+                            <p><span class="step-icon">4️⃣</span> <strong>Edge Relaxation</strong>: Update neighbors if shorter path found</p>
+                            <p><span class="step-icon">5️⃣</span> <strong>Path Reconstruction</strong>: Backtrack from destination to start</p>
+                        </div>
+                    </div>
+                    <div class="steps-list" id="algoSteps">
+                        <!-- Algorithm steps will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DSA Visualization Section -->
+    <section id="visualize" class="dsa-section hidden">
+        <div class="section-header">
+            <h2><i class="fas fa-code-branch"></i> Data Structures Visualization</h2>
+            <button class="btn-back" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Back to Home
+            </button>
+        </div>
+        
+        <div class="dsa-container">
+            <!-- Graph Visualization -->
+            <div class="dsa-card">
+                <h3><i class="fas fa-project-diagram"></i> Graph ADT Implementation</h3>
+                <div class="graph-representation">
+                    <div class="adjacency-list">
+                        <h4><i class="fas fa-list"></i> Adjacency List Representation</h4>
+                        <p class="info-text">Stores each node with its connected neighbors and weights</p>
+                        <pre id="adjacencyList"></pre>
+                    </div>
+                    <div class="adjacency-matrix">
+                        <h4><i class="fas fa-table"></i> Distance Matrix</h4>
+                        <p class="info-text">Shows direct distances between locations (∞ means no direct road)</p>
+                        <div class="table-wrapper">
+                            <table id="distanceMatrix"></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Priority Queue Visualization -->
+            <div class="dsa-card">
+                <h3><i class="fas fa-sort-amount-up"></i> Min Priority Queue (Binary Heap)</h3>
+                <div class="pq-visualization">
+                    <div class="pq-operations">
+                        <button class="pq-btn" onclick="visualizeExtractMin()">
+                            <i class="fas fa-arrow-up"></i> Extract Min
+                        </button>
+                        <button class="pq-btn" onclick="visualizeInsert()">
+                            <i class="fas fa-plus"></i> Insert Node
+                        </button>
+                        <button class="pq-btn" onclick="visualizeDecreaseKey()">
+                            <i class="fas fa-arrow-down"></i> Decrease Key
+                        </button>
+                    </div>
+                    <div class="pq-container">
+                        <div class="pq-heap">
+                            <h4>Heap Tree Structure</h4>
+                            <div id="pqHeap"></div>
+                        </div>
+                        <div class="pq-array">
+                            <h4>Array Representation</h4>
+                            <div id="pqArray"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Algorithm Complexity -->
+            <div class="dsa-card">
+                <h3><i class="fas fa-chart-bar"></i> Algorithm Analysis</h3>
+                <div class="complexity-chart">
+                    <canvas id="complexityChart" width="400" height="300"></canvas>
+                    <div class="complexity-info">
+                        <div class="complexity-item">
+                            <span class="complexity-label">Dijkstra's Algorithm:</span>
+                            <span class="complexity-value">O((V+E) log V)</span>
+                        </div>
+                        <div class="complexity-item">
+                            <span class="complexity-label">Graph Traversal:</span>
+                            <span class="complexity-value">O(V+E)</span>
+                        </div>
+                        <div class="complexity-item">
+                            <span class="complexity-label">Driver Search:</span>
+                            <span class="complexity-value">O(D log D)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-code"></i> DSA Concepts Implemented</h3>
+                <ul class="dsa-list">
+                    <li><i class="fas fa-arrow-right"></i> Dijkstra's Shortest Path Algorithm</li>
+                    <li><i class="fas fa-arrow-right"></i> Graph Theory (Adjacency List)</li>
+                    <li><i class="fas fa-arrow-right"></i> Min Priority Queue (Binary Heap)</li>
+                    <li><i class="fas fa-arrow-right"></i> Hash Maps for Location Lookup</li>
+                    <li><i class="fas fa-arrow-right"></i> Dynamic Programming Concepts</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-car"></i> System Features</h3>
+                <ul class="features-list">
+                    <li><i class="fas fa-check-circle"></i> Real-time Driver Assignment</li>
+                    <li><i class="fas fa-check-circle"></i> Shortest Path Routing</li>
+                    <li><i class="fas fa-check-circle"></i> Dynamic Fare Calculation</li>
+                    <li><i class="fas fa-check-circle"></i> Live Graph Visualization</li>
+                    <li><i class="fas fa-check-circle"></i> Algorithm Step-by-Step</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>mini<span class="logo-highlight">UBER</span> Project</h3>
+                <p class="footer-text">A professional demonstration of Data Structures and Algorithms in a real-world ride-hailing application.</p>
+                <div class="credits">
+                    <p><strong>Presented By:</strong></p>
+                    <p>Abubakar Kashif (408)</p>
+                    <p>Subhan Asif (411)</p>
+                    <p><strong>Instructor:</strong></p>
+                    <p>Honourable Sir Kamal Shahid</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 miniUBER - Professional DSA Implementation | All algorithms visualized in real-time</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="miniUber02.js"></script>
+</body>
+</html>
